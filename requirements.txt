@@ -1,0 +1,13 @@
+pandas>=2.2
+numpy
+pyarrow
+scipy
+scikit-learn>=1.5
+joblib
+duckdb>=1.1
+sqlglot>=25
+langgraph>=1.0
+openai>=1.50
+streamlit>=1.50
+altair
+pytest

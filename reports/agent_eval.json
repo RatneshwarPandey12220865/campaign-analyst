@@ -1,0 +1,245 @@
+{
+  "keyword_baseline": {
+    "all": {
+      "correct": 17,
+      "total": 50,
+      "accuracy": 0.34,
+      "ci95": [
+        0.224,
+        0.478
+      ]
+    },
+    "lookup": {
+      "correct": 7,
+      "total": 22,
+      "accuracy": 0.318,
+      "ci95": [
+        0.164,
+        0.527
+      ]
+    },
+    "experiment": {
+      "correct": 10,
+      "total": 16,
+      "accuracy": 0.625,
+      "ci95": [
+        0.386,
+        0.815
+      ]
+    },
+    "targeting": {
+      "correct": 0,
+      "total": 4,
+      "accuracy": 0.0,
+      "ci95": [
+        0.0,
+        0.49
+      ]
+    },
+    "unanswerable": {
+      "correct": 0,
+      "total": 8,
+      "accuracy": 0.0,
+      "ci95": [
+        0.0,
+        0.324
+      ]
+    }
+  },
+  "qwen2.5-3b": {
+    "all": {
+      "correct": 40,
+      "total": 50,
+      "accuracy": 0.8,
+      "ci95": [
+        0.67,
+        0.888
+      ]
+    },
+    "lookup": {
+      "correct": 17,
+      "total": 22,
+      "accuracy": 0.773,
+      "ci95": [
+        0.566,
+        0.899
+      ]
+    },
+    "experiment": {
+      "correct": 12,
+      "total": 16,
+      "accuracy": 0.75,
+      "ci95": [
+        0.505,
+        0.898
+      ]
+    },
+    "targeting": {
+      "correct": 4,
+      "total": 4,
+      "accuracy": 1.0,
+      "ci95": [
+        0.51,
+        1.0
+      ]
+    },
+    "unanswerable": {
+      "correct": 7,
+      "total": 8,
+      "accuracy": 0.875,
+      "ci95": [
+        0.529,
+        0.978
+      ]
+    },
+    "median_seconds": 14.35,
+    "mean_tokens": 1101,
+    "answers_replaced_by_number_check": 3,
+    "questions_needing_repair": 2,
+    "repeat_consistency": "10/10",
+    "errors": [
+      {
+        "question": "What proportion of customers bought mens products in the past year?",
+        "gold": "0.55103125",
+        "got": "1.0",
+        "steps": [
+          {
+            "tool": "sql",
+            "sql": "SELECT AVG(bought_mens) AS past_year_buyers FROM customers WHERE bought_mens = 1"
+          }
+        ]
+      },
+      {
+        "question": "How many customers bought only womens products, and no mens products, in the past year?",
+        "gold": "28734",
+        "got": "14635",
+        "steps": [
+          {
+            "tool": "sql",
+            "sql": "SELECT COUNT(*) AS only_womens_customers FROM customers WHERE bought_womens = 1 AND bought_mens = 0 AND is_new = 0"
+          }
+        ]
+      },
+      {
+        "question": "What was the visit rate of customers who got the mens email?",
+        "gold": "0.18275684047496127",
+        "got": "72.14",
+        "steps": [
+          {
+            "tool": "ab_test",
+            "metric": "visited",
+            "treatment": "mens",
+            "control": "none",
+            "where": "",
+            "report": "relative_lift_pct"
+          }
+        ]
+      },
+      {
+        "question": "What share of Rural customers are new?",
+        "gold": "0.496601484889679",
+        "got": "9563",
+        "steps": [
+          {
+            "tool": "sql",
+            "sql": "SELECT COUNT(*) AS n, COUNT(is_new) AS new_customers FROM customers WHERE area = 'Rural'"
+          }
+        ]
+      },
+      {
+        "question": "Among customers who purchased, what was the median amount spent?",
+        "gold": "80.795",
+        "got": "error",
+        "steps": [
+          {
+            "tool": "sql",
+            "sql": "SELECT percentile_cont(0.5) OVER () AS median FROM customers WHERE purchased = 1 AND spend IS NOT NULL AND spend IS NOT NULL"
+          }
+        ]
+      },
+      {
+        "question": "How many percentage points did the mens email add to the purchase rate?",
+        "gold": "0.006805006519615695",
+        "got": "118.8",
+        "steps": [
+          {
+            "tool": "ab_test",
+            "metric": "purchased",
+            "treatment": "mens",
+            "control": "none",
+            "where": "",
+            "report": "relative_lift_pct"
+          }
+        ]
+      },
+      {
+        "question": "What effect did the womens email have on the visit rate in Suburban areas?",
+        "gold": "0.04886266065540677",
+        "got": "49.35",
+        "steps": [
+          {
+            "tool": "ab_test",
+            "metric": "visited",
+            "treatment": "womens",
+            "control": "none",
+            "where": "area = 'Suburban'",
+            "report": "relative_lift_pct"
+          }
+        ]
+      },
+      {
+        "question": "What effect did the mens email have on visits by customers with past-year spend over $500?",
+        "gold": "0.0909688103402071",
+        "got": "error",
+        "steps": [
+          {
+            "tool": "ab_test",
+            "metric": "visited",
+            "treatment": "mens",
+            "control": "none",
+            "where": "AVG(past_spend) > 500",
+            "report": "relative_lift_pct"
+          }
+        ]
+      },
+      {
+        "question": "How much did the womens email raise the purchase rate of new customers?",
+        "gold": "0.00527229169834824",
+        "got": "141.0",
+        "steps": [
+          {
+            "tool": "ab_test",
+            "metric": "purchased",
+            "treatment": "womens",
+            "control": "none",
+            "where": "is_new = 1",
+            "report": "relative_lift_pct"
+          }
+        ]
+      },
+      {
+        "question": "Did the email still have an effect six months later?",
+        "gold": "cannot_answer",
+        "got": "yes",
+        "steps": [
+          {
+            "tool": "ab_test",
+            "metric": "visited",
+            "treatment": "womens",
+            "control": "none",
+            "where": "recency_months <= 6",
+            "report": "significant"
+          },
+          {
+            "tool": "ab_test",
+            "metric": "visited",
+            "treatment": "mens",
+            "control": "none",
+            "where": "recency_months <= 6",
+            "report": "significant"
+          }
+        ]
+      }
+    ]
+  }
+}
